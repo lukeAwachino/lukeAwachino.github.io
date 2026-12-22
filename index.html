@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Federal Phishing Defense Simulator | Luke Wachino</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=Source+Serif+4:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#0b2147;--mute:#4f5d75;--line:#c5cfdf;--blue:#1a4fb4;--flag:#ffd966;--bad:#b31b34;--ok:#14734a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1929;--card:#18253a;--ink:#e8eefa;--mute:#9fadc4;--line:#31425e;--blue:#86a9ff;--flag:#7a5f00;--bad:#ff7d87;--ok:#5fd6a0}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1929;--card:#18253a;--ink:#e8eefa;--mute:#9fadc4;--line:#31425e;--blue:#86a9ff;--flag:#7a5f00;--bad:#ff7d87;--ok:#5fd6a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans',system-ui,sans-serif}
+.wrap{max-width:960px;margin:auto;padding:24px 16px}
+h1{margin:0;font-size:2rem;line-height:1.15}
+header p{margin:4px 0;color:var(--mute)}
+.note{background:var(--flag);padding:6px 12px;border-radius:4px;font-size:.9rem;margin:12px 0}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:700px){.app{grid-template-columns:minmax(0,1fr)}}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+nav{background:var(--card);border:1px solid var(--line)}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 12px;font-size:.9rem}
+nav button[aria-current=true]{box-shadow:inset 4px 0 var(--blue);font-weight:700}
+nav small{display:block;color:var(--mute);font-weight:400}
+main{background:var(--card);border:1px solid var(--line);padding:18px;overflow-wrap:anywhere}
+h2{font-size:1.2rem;margin:0 0 8px}
+.t{background:none;border:0;padding:0 2px;text-align:left;border-radius:3px;display:inline}
+.t:hover{box-shadow:0 0 0 1px var(--mute)}
+.t.on{background:var(--flag)}
+.a{color:var(--blue);text-decoration:underline}
+.t.hit{background:none;box-shadow:0 0 0 2px var(--ok)}
+.t.miss{box-shadow:0 0 0 2px var(--bad)}
+.t.wrong{background:none;text-decoration:line-through}
+.hd{border:1px dashed var(--line);padding:8px 10px;margin:8px 0;font-size:.85rem}
+.body{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
+.sms .body p{background:var(--bg);border-radius:16px 16px 16px 4px;padding:10px 14px;max-width:420px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:7px 14px;font-weight:500}
+#url{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--ink);color:var(--card);padding:8px 12px;margin-top:12px;font-size:.85rem}
+#url .btn{background:var(--card);color:var(--ink);padding:2px 10px;margin-left:8px}
+li{margin-bottom:6px}
+footer{margin-top:20px;text-align:center;color:var(--mute)}
+.bar{background:#0b2147;color:#fff;text-align:center;font-size:.85rem;padding:4px}
+header{background:#0b2147;color:#fff;border-bottom:12px solid transparent;border-image:repeating-linear-gradient(90deg,#b31b34 0 36px,#fff 36px 72px) 12;padding:20px;margin-bottom:14px}
+header p{color:#dbe4f5}header h1{font-family:'Source Serif 4',Georgia,serif}
+header h1::before{content:"★ ★ ★";display:block;font-size:.9rem;letter-spacing:.4em}
+header .note{color:#0b2147;background:#ffd966}
+#prog{display:block;width:100%;accent-color:var(--blue);margin-bottom:10px}
+.tag{font-size:.85rem;color:var(--mute)}
+#report{background:var(--card);border-top:6px solid var(--bad);padding:18px;margin-top:14px}
+</style>
+<style>
+:root,:root[data-theme],:root:not([data-theme=light]){color-scheme:dark;--bg:#050b18;--card:#0c1730;--ink:#e6eeff;--mute:#94a6c8;--line:#24406e;--blue:#5cb8ff;--flag:#6e5600;--bad:#ff5468;--ok:#3ee6a0}
+body{background:linear-gradient(#5cb8ff0d 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,#5cb8ff0d 1px,transparent 1px) 0 0/32px 100%,var(--bg)}
+header{position:relative;overflow:hidden;background:linear-gradient(120deg,#0b2147,#08101f);box-shadow:0 0 30px #1a4fb466}
+header>*{position:relative}header h1{font-size:clamp(1.7rem,5vw,2.8rem);text-shadow:0 0 18px #5cb8ffaa}
+header::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:repeating-radial-gradient(#0000 0 30px,#5cb8ff55 31px 32px),conic-gradient(#3ee6a077,#0000 25%);animation:spin 4s linear infinite;opacity:.35;pointer-events:none}
+@keyframes spin{to{transform:rotate(1turn)}}
+header .note,.t.on{color:#fff}
+nav,main,#report{box-shadow:0 0 20px #5cb8ff22}
+.btn{border-color:var(--blue);box-shadow:0 0 8px #5cb8ff55}.btn:hover{background:var(--blue);color:#050b18}
+#url{background:#e6eeff;color:#050b18}#url .btn{background:#fff;color:#050b18}
+#intro{position:fixed;inset:0;z-index:20;background:radial-gradient(#0b2147,#02060f);display:grid;place-content:center;text-align:center;padding:24px}
+#intro[hidden]{display:none}#intro h2{font:700 clamp(2rem,8vw,4rem)/1.1 'Source Serif 4',serif;text-shadow:0 0 24px #5cb8ff}
+#stamp{position:fixed;top:40%;left:50%;z-index:15;pointer-events:none;font-weight:700;font-size:clamp(1.6rem,7vw,3.5rem);border:6px double;padding:8px 22px;background:#050b18ee;white-space:nowrap;opacity:0}
+#stamp.go{animation:slam 1.5s forwards}
+@keyframes slam{0%{opacity:0;transform:translate(-50%,-50%) scale(3)}15%,75%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg)}}
+main{animation:in .3s}@keyframes in{from{opacity:.3}}
+@media(prefers-reduced-motion:reduce){header::after,main{animation:none}}
+</style>
+</head>
+<body>
+<div class="bar">Training exercise. Not a government website or affiliated with any agency.</div>
+<div class="wrap">
+<header>
+<h1>Federal Phishing Defense Simulator</h1>
+<p>A cyber readiness exercise for public servants and citizens. Creator: <strong>Luke Wachino</strong></p>
+<div class="note">Training examples only. Every company, person, address and link here is fictional, and links do not open.</div>
+<p>Tap anything suspicious to flag it. Tap or hover a link to see where it really goes. Then make your call. <strong id="score"></strong> <span id="clock"></span></p>
+</header>
+<progress id="prog" max="8" value="0" aria-label="Messages judged"></progress>
+<div class="app">
+<nav id="list" aria-label="Training inbox"></nav>
+<main id="view"></main>
+</div>
+<section id="report" hidden></section>
+<footer>Creator: Luke Wachino</footer>
+</div>
+<div id="intro"><div><p>★ ★ ★</p><h2>Phishing Defense<br>Command Center</h2><p>Eight messages. Some are traps. Can you stop them all?</p><p><button class="btn" id="go">Start the mission</button></p><p>Designed and built by Luke Wachino</p></div></div>
+<div id="stamp" aria-hidden="true"></div>
+<script>
+// [[text|reason]] = inspectable (empty reason = harmless). <<label|url|reason>> = link.
+const M=[
+{from:'Federal Benefits Bureau',sub:'Your benefit payment is suspended',tac:'Urgency',phish:1,
+head:[['From','Benefits Office <notice@benefits-gov.example>','A lookalike domain. The agency in this exercise uses benefits.agency.example.'],['SPF / DKIM','fail / none','The sender failed authentication.']],
+body:['[[Dear Beneficiary,|A generic greeting instead of your name.]]','Your [[monthly payment|]] has been suspended.','[[Act within 24 hours or lose your benefits permanently.|A deadline and a threat rush you past checking.]]','<<Restore my payment|http://benefits.agency.example.claim-restore.example/login|The real domain is claim-restore.example. The agency name is only a subdomain.>>']},
+{from:'Records Office',sub:'Annual security training is open',tac:'Legitimate',phish:0,
+head:[['From','Records Office <training@department.example>',''],['SPF / DKIM','pass / pass','']],
+body:['[[Team,|]]','The annual security course is open and [[due by March 31|]].','<<Training portal|https://learn.department.example/security|>>','[[You can also reach it from the intranet home page.|]]']},
+{from:'+1 (555) 0117',sub:'Text: unpaid road toll',tac:'Fee scam',phish:1,sms:1,
+head:[['Sender','+1 (555) 0117','A toll agency contacting you from an ordinary number is suspicious.']],
+body:['[[State Toll Services:|]] you have an [[unpaid balance of $6.99|A small amount lowers your guard so you enter card details.]].','[[A $50 penalty applies at midnight.|Manufactured urgency.]]','<<tolls.state.example/pay|http://state-tolls.payfast.example/pay|The visible address differs from the real destination.>>']},
+{from:'IT Security Desk',sub:'Re-register your smart ID card',tac:'Credential theft',phish:1,
+head:[['From','IT Security <helpdesk@departrnent.example>','“rn” is posing as “m” in the domain.'],['Reply-To','id.reset@freemail.example','Replies go to a free mailbox.']],
+body:['[[All personnel,|]]','Your ID certificate [[expires today|Pressure to act at once.]].','[[Enter your PIN and password to renew.|A request for your PIN and password is a major warning sign.]]','<<Renew certificate|http://id-renewal.example/pin|An unrelated domain collecting credentials.>>']},
+{from:'Deputy Director Hale',sub:'Confidential: wire needed today',tac:'Impersonation',phish:1,
+head:[['From','R. Hale <deputy.hale@webmail.example>','Official business from a personal webmail address.'],['SPF / DKIM','pass / pass','']],
+body:['[[Are you available?|]]','I need you to [[wire $18,500 to a new vendor today|An unusual payment to a new account that skips normal procedure.]].','[[I am in a closed briefing, so do not call.|This stops you from verifying.]]','[[Keep this between us.|Secrecy isolates you.]]']},
+{from:'Facilities',sub:'Federal holiday building hours',tac:'Legitimate',phish:0,
+head:[['From','Facilities <facilities@department.example>',''],['SPF / DKIM','pass / pass','']],
+body:['[[Hello,|]]','The building is [[closed on the federal holiday|]].','Badge access stays active for scheduled staff.','[[No reply needed.|]]']},
+{from:'+1 (555) 0163',sub:'Text: missed jury duty',tac:'Authority threat',phish:1,sms:1,
+head:[['Sender','+1 (555) 0163','An unknown number claiming to be a court officer.']],
+body:['[[This is Officer Grant of the County Court.|Claimed authority you cannot check.]]','You missed jury duty and [[a warrant will be issued today.|Fear is used to stop you thinking.]]','[[Pay the fine with gift cards to cancel it.|Courts do not take gift cards.]]']},
+{from:'Election Office',sub:'Confirm your voter record',tac:'Data harvesting',phish:1,
+head:[['From','County Elections <verify@county-elections-update.example>','An unofficial lookalike domain.']],
+body:['[[Dear Voter,|A generic greeting.]]','[[Your registration will be deleted tonight.|A false threat with a deadline.]]','[[Reply with your Social Security number and date of birth.|Never send identity numbers by email.]]','<<Confirm record|http://voter-confirm.example/form|An unrelated domain collecting personal data.>>']}];
+const S=M.map(()=>({on:new Set(),done:null,open:false}));
+let c=0,start=0,end=0,summary='';
+const fmt=t=>Math.floor(t/60000)+':'+String(Math.floor(t/1000)%60).padStart(2,'0');
+setInterval(()=>{if(start)document.getElementById('clock').textContent='Time '+fmt((end||Date.now())-start)},500);
+const $=id=>document.getElementById(id),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function render(){
+const m=M[c],s=S[c];let items=[];
+const item=(label,why,url)=>{const i=items.push({why,url})-1,on=s.on.has(i);
+let k=on?'on':'';if(s.done)k=why?(on?'hit':'miss'):(on?'wrong':'');
+return `<button class="t ${url?'a':''} ${k}" data-i="${i}" aria-pressed="${on}" ${url?`data-u="${esc(url)}"`:''}>${esc(label)}</button>`};
+const head=m.head.map(h=>`<div>${h[0]}: ${item(h[1],h[2])}</div>`).join('');
+const body=m.body.map(p=>'<p>'+p.replace(/\[\[(.*?)\|(.*?)\]\]|<<(.*?)\|(.*?)\|(.*?)>>/g,(x,a,b,l,u,w)=>a!==undefined?item(a,b):item(l,w,u))+'</p>').join('');
+const flags=items.filter(x=>x.why).length;
+let result='';
+if(s.done){const hit=[...s.on].filter(i=>items[i].why).length;
+result=`<div role="status"><p class="tag">Tactic: ${m.tac}</p><h2>${s.done.right?'Correct':'Not quite'}: this ${m.phish?'is phishing':'is legitimate'}</h2><p>${m.phish?`You found ${hit} of ${flags} red flags. Green outlines were found, red were missed.`:'Sender, links and request all check out.'} ${s.on.size-hit} false alarm(s). ${s.done.pts} of 100 points.</p><ul>${items.filter(x=>x.why).map(x=>`<li>${esc(x.why)}</li>`).join('')}</ul></div>`}
+$('view').className=m.sms?'sms':'';
+$('view').innerHTML=`<h2>${item0(m.sub)}</h2><button class="btn" id="h" aria-expanded="${s.open}">${s.open?'Hide':'Inspect'} ${m.sms?'sender':'headers'}</button><div class="hd" ${s.open||s.done?'':'hidden'}>${head}</div><div class="body">${body}</div><div id="url" hidden></div>${result}<div class="act">${s.done?'<button class="btn" id="nx">Next message</button><button class="btn" id="rs">Start over</button>':'<button class="btn" data-v="1">Report as phishing</button><button class="btn" data-v="0">Mark as legitimate</button>'}</div>`;
+$('list').innerHTML=M.map((x,i)=>`<button data-m="${i}" aria-current="${i==c}">${esc(x.from)}<small>${S[i].done?(S[i].done.right?'✓ ':'✗ '):''}${esc(x.sub)}</small></button>`).join('');
+const d=S.filter(x=>x.done);
+$('score').textContent=d.length?`Score: ${d.reduce((a,x)=>a+x.done.pts,0)} of ${d.length*100} (${d.length}/${M.length} judged)`:'';
+document.querySelectorAll('[data-u]').forEach(b=>{b.onmouseenter=b.onfocus=()=>peek(b)});
+$('view').items=items;
+$('prog').value=d.length;
+const r=$('report');r.hidden=d.length<M.length;
+if(!r.hidden){end=end||Date.now();const p=Math.round(d.reduce((a,x)=>a+x.done.pts,0)/M.length),rank=p>=90?'Cyber Guardian':p>=70?'Field Analyst':p>=50?'Trainee':'Needs retraining';
+summary=`I scored ${p}% (${rank}) on the Federal Phishing Defense Simulator by Luke Wachino.`;
+r.innerHTML=`<h2>After-action report: ${rank}</h2><p>Average score ${p}% in ${fmt(end-start)}.</p><ul>${M.map((x,i)=>`<li>${x.tac}: ${S[i].done.pts}/100</li>`).join('')}</ul><button class="btn" id="cp">Copy my result</button> <button class="btn" id="ct">Download certificate</button>`}
+}
+const item0=esc;
+function peek(b){const s=S[c],i=+b.dataset.i,u=$('url');u.hidden=false;
+const x=new URL(b.dataset.u);
+u.innerHTML=`Goes to: <strong>${esc(b.dataset.u)}</strong><br>Registered domain: <strong>${x.hostname.split('.').slice(-2).join('.')}</strong>. Connection: ${x.protocol=='https:'?'encrypted (not proof of safety)':'not encrypted'}<br>${s.done?'':`<button class="btn" data-f="${i}">${s.on.has(i)?'Unflag':'Flag'} link</button>`}`}
+function toggle(i){const o=S[c].on;o.has(i)?o.delete(i):o.add(i)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=S[c];
+start=start||Date.now();
+if(b.id=='cp'){try{navigator.clipboard.writeText(summary).then(()=>b.textContent='Copied',()=>b.textContent=summary)}catch(x){b.textContent=summary}}
+else if(d.m){c=+d.m;render()}
+else if(d.u){peek(b)}
+else if(d.f){toggle(+d.f);render();const l=document.querySelector(`[data-i="${d.f}"]`);peek(l)}
+else if(d.i){if(!s.done){toggle(+d.i);render();document.querySelector(`[data-i="${d.i}"]`).focus()}}
+else if(b.id=='h'){s.open=!s.open;render()}
+else if(d.v){const it=$('view').items,m=M[c],n=it.filter(x=>x.why).length,hit=[...s.on].filter(i=>it[i].why).length,right=+d.v==m.phish;
+const pts=Math.max(0,(right?(m.phish?50+Math.round(50*hit/n):100):(m.phish?Math.round(50*hit/n):0))-5*(s.on.size-hit));
+s.done={right,pts};render()}
+else if(b.id=='nx'){c=(c+1)%M.length;render();scrollTo(0,0)}
+else if(b.id=='rs'){S.forEach(x=>{x.on.clear();x.done=null;x.open=false});c=0;start=end=0;$('clock').textContent='';render()}
+});
+render();
+
+document.getElementById('go').onclick=()=>{document.getElementById('intro').hidden=true;start=Date.now()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.v){const m=M[c],r=S[c].done.right,t=document.getElementById('stamp');t.textContent=r?(m.phish?'THREAT BLOCKED':'VERIFIED SAFE'):(m.phish?'COMPROMISED':'FALSE ALARM');t.style.color=r?'var(--ok)':'var(--bad)';t.className='';void t.offsetWidth;t.className='go'}
+if(b.id=='ct'){const v=document.createElement('canvas');v.width=1200;v.height=630;const g=v.getContext('2d');
+g.fillStyle='#0b2147';g.fillRect(0,0,1200,630);g.strokeStyle='#ffd966';g.lineWidth=8;g.strokeRect(24,24,1152,582);g.textAlign='center';
+[['★ ★ ★',110,34,'#ffd966'],['Certificate of Cyber Readiness',200,56,'#fff'],[summary.split('(')[1].split(')')[0],330,76,'#5cb8ff'],['Score: '+summary.match(/\d+%/)[0],420,44,'#fff'],['Federal Phishing Defense Simulator by Luke Wachino',510,28,'#fff'],['Training exercise. Not a government credential.',560,22,'#94a6c8']].forEach(([x,y,z,k])=>{g.fillStyle=k;g.font='700 '+z+'px Georgia';g.fillText(x,600,y)});
+const a=document.createElement('a');a.href=v.toDataURL();a.download='cyber-readiness-certificate.png';a.click()}});
+</script>
+</body>
+</html>
